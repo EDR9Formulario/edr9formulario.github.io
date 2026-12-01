@@ -324,7 +324,7 @@ function atualizar(){
   const ins=[];
   vals.forEach((v,k)=>{const n=num(v),el=$('p'+k);if(!el)return;const r=el.parentNode.parentNode;r.classList.toggle('vazio',n===null);r.classList.toggle('insp',n!==null&&!isNaN(n)&&n>=LIM);if(n>=LIM)ins.push(k)});
   const av=$('aviso'),lidos=vals.filter(v=>num(v)!==null).length;
-  if(ins.length){av.className='aviso on';av.innerHTML='<b>⚠ Inspeção pós chuva necessária</b>';av.append(ins.length+' ponto(s) com 2,0 mm ou mais: '+ins.map(k=>(k+1)+'. '+PONTOS[k]).join(', ')+'.')}
+  if(ins.length){av.className='aviso on';av.innerHTML='<b>⚠ Inspeção pós chuva necessária</b>';av.append(ins.length+' ponto(s) em vermelho acima.')}
   else if(lidos===PONTOS.length){av.className='aviso ok';av.innerHTML='<b>✓ Nenhum ponto exige inspeção</b>';av.append('Todos os pontos abaixo de 2,0 mm.')}
   else av.className='aviso'}
 async function buscar(forcar){
