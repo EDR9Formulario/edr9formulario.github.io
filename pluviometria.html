@@ -141,6 +141,13 @@ h2{margin:0 0 10px;font-size:15px;color:var(--green)}
 .leg span.l::before{width:2px;background:var(--red)}
 .fig{position:relative;height:240px;margin-top:8px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig>svg.eixo{right:auto;width:34px}
+.gsc{position:absolute;left:34px;right:0;top:0;bottom:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.gsc svg{display:block;height:100%}
+.danger{font:inherit;font-weight:600;font-size:15px;border-radius:10px;padding:12px 16px;min-height:44px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+.zform{margin-top:12px;display:grid;gap:10px}
+.zform .actions{margin-top:0}
+#zMsg{font-size:13px;min-height:18px}
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .rk{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:4px 10px;font-size:13px;align-items:center}
@@ -223,10 +230,10 @@ tr.atual td{background:var(--tint);font-weight:600}
     </div>
     <div class="two">
       <div class="card">
-        <h2>Chuva por dia (07h a 07h)</h2>
-        <div class="sel"><select id="pSerie" aria-label="Série do gráfico"></select></div>
-        <div class="fig"><svg id="pGraf" role="img" aria-label="Gráfico de chuva diária"></svg></div>
-        <p class="note">Cada dia soma a leitura das 19h do dia anterior com a das 07h. Vermelho: ≥ 2,0 mm.</p>
+        <h2>Chuva por dia</h2>
+        <div class="sel"><select id="pPer" aria-label="Período do gráfico"></select><select id="pSerie" aria-label="Série do gráfico"></select></div>
+        <div class="fig"><svg id="pEixo" class="eixo" aria-hidden="true"></svg><div class="gsc" id="pGsc"><svg id="pGraf" role="img" aria-label="Gráfico de chuva diária"></svg></div></div>
+        <p class="note">Cada dia vai das 07h às 07h do dia seguinte (leitura das 19h + leitura das 07h seguinte). Vermelho: ≥ 2,0 mm. Arraste para o lado para ver dias anteriores.</p>
       </div>
       <div class="card">
         <h2 id="pTMes">Acumulado do mês</h2>
@@ -237,6 +244,17 @@ tr.atual td{background:var(--tint);font-weight:600}
       <h2>Histórico de leituras</h2>
       <div class="scroll"><table><thead><tr><th>Data</th><th>Leitura</th><th class="num">Maior</th><th>Ponto</th><th class="num">≥ 2,0 mm</th><th>Responsável</th></tr></thead><tbody id="pHist"></tbody></table></div>
       <p class="note">Toque numa linha para ver aquela leitura.</p>
+    </div>
+    <div class="card">
+      <h2 style="color:var(--red)">Zerar histórico</h2>
+      <button class="danger" id="zBtn" type="button">Zerar histórico</button>
+      <p class="hint" style="color:var(--red);font-weight:600">Atenção: ao usar esta opção, todo o histórico será perdido do painel.</p>
+      <div class="zform" id="zForm" hidden>
+        <div class="field"><label for="zSenha">Senha</label><input id="zSenha" type="password" autocomplete="off"></div>
+        <div class="field"><label for="zConf">Digite ZERAR para confirmar</label><input id="zConf" autocomplete="off" autocapitalize="characters"></div>
+        <div class="actions"><button class="danger" id="zOk" type="button">Confirmar e zerar</button><button class="ghost" id="zCanc" type="button">Cancelar</button></div>
+        <div id="zMsg" role="status"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -254,7 +272,7 @@ const API='https://script.google.com/macros/s/AKfycbyidNEw_-aNEByzJ31Z6piTAg4Vgo
 const ESVAZIA=true;
 const LIM=2.0;
 const PONTOS=['Pilha de rejeito','Canteiro Civil Master','Dreno 01 / Frente 1 e 2','Canteiro EDR9','Dep. geomembrana','Dreno 1 / Frente 3','E.M.O-02','Pilha material orgânico','Dreno 1 / Frente 4','A.S-06','Ombreira Esquerda (mirante)','Ombreira Direita','Canteiro Colem','Bota Fora 2'];
-const NOMES=["Marcio Tavares de Souza", "Ana Flavia Ferreira do Nascimento", "Rayara Isabella Costa Pereira", "Rafael Borges Rodrigues", "Diego Rodrigo Marinho Dias", "Luiz Fernando dos Santos Carneiro", "Davi Santana Santos", "Paulo Roberto Paes", "Marcelo Otavio Melo Carvalho", "Rodolpho Acassio Ferreira da Silva", "Eduardo Borges Barreto", "Rudson Fernando Silva", "Ana Paula Teixeira Bragança", "Norton Grey Barbosa de Oliveira", "Fabio Henrique de Oliveira", "Igor Martins Silva", "Rafael Barbosa de Paula Júnior", "Tiago Washington de Camargos", "Denner Gomes Ferreira", "Mario Antonio de Campos Reis", "Vitória Mirelly Oliveira Viriato", "Vinicius Alves de Avila", "Lucas Eric Balbino Dias", "João Victor da Cunha Cirino", "Davi Oliveira Prado", "Cesar Augusto Rodrigues", "Lucas Reis Ferreira", "Robson Barbosa de Paula", "Maria Julia Melo Faria", "João Pedro da Silva", "Lucas Daniel Honorato", "Alisson Moreira Rodrigues", "Tayna Izamara Silva", "Sidnei Londim", "Rodrigo Silva dos Santos", "Gustavo Silva dos Santos", "Glaucio Emilio Mariano", "Lucas de Araujo Bitencourt", "Ronald Rezende Maia", "Gustavo Henrique de Almeida", "Joao Antero Ribeiro", "Marcella Gonçalves Soares", "Jaime Antunes Rodrigues", "Grilmar Santana Chagas", "Artur Vinicius Gonçalves", "Soney Santos Silva", "Luis Claudio Pereira", "Mario Sergio Martins", "Julio Cesar de Sousa", "Alexsandro Pires de Oliveira", "Acucena Grazielly Vilas Boas Silva", "Guilherme Aurelio Passos", "Wilamir Oliveira Brandão", "Sergio Tadeu Ferreira Rodrigues", "Cleiton dos Reis de Souza", "Germano Paulo de Carvalho", "Lucas Gabriel Alves Martins", "Geovani Magalhaes Madruga", "Jorge Marcos Gomes da Silva", "Victor Leandro Ferreira Gondim", "Andre Luiz Oliveira de Souza", "Igor Marinho Galvão de Souza", "Fernando Flavio Borges", "Frederico Rosa Bittencourt", "Junior Martins dos Santos", "Ulisses Honorato Rodrigues", "Reinaldo da Lapa Pires", "Diego Rodrigues Colares", "Paulo Fernando Valeriano", "Alexandre Carvalho"].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+const NOMES=["Wilamir Oliveira Brandão", "Sergio Tadeu Ferreira Rodrigues", "Cleiton dos Reis de Souza", "Geovani Magalhaes Madruga", "Jorge Marcos Gomes da Silva", "Andre Luiz Oliveira de Souza", "Frederico Rosa Bittencourt", "Diego Rodrigues Colares", "Jaime Antunes Rodrigues", "Grilmar Santana Chagas", "Soney Santos Silva", "Julio Cesar de Sousa", "Alexsandro Pires de Oliveira", "Diego Rodrigo Marinho Dias", "Paulo Roberto Paes", "Rudson Fernando Silva", "Norton Grey Barbosa de Oliveira", "Lucas Eric Balbino Dias"].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 const KEY='mca_pluv2',KFILA='mca_pluv2_fila',KCACHE='mca_pluv2_cache';
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 let vals=PONTOS.map(()=>''),sujo=false,chaveAtual='',busca=0;
@@ -449,9 +467,10 @@ function montar(offline){
   if(!leituras.length)return;
   opcoes($('pLeit'),leituras.map((l,i)=>[String(i),br(l.data)+' · '+l.hora+(l.pend?' (não enviada)':'')]).reverse());
   if(atual<0||atual>=leituras.length)atual=leituras.length-1;
-  render()}
-function dia24(d){ // chuva do dia operacional que termina às 07h de d
-  const a=leituras.find(l=>l.data===d&&l.hora==='07h'),b=ESVAZIA?leituras.find(l=>l.data===soma(d,-1)&&l.hora==='19h'):null;
+  periodos();render()}
+function diaDe(l){return l.hora==='07h'?soma(l.data,-1):l.data}
+function dia24(d){ // chuva do dia d: das 07h de d às 07h de d+1 (19h de d + 07h de d+1)
+  const a=leituras.find(l=>l.data===soma(d,1)&&l.hora==='07h'),b=ESVAZIA?leituras.find(l=>l.data===d&&l.hora==='19h'):null;
   if(!a&&!b)return null;
   return PONTOS.map((_,k)=>{const x=a?a.vals[k]:null,y=b?b.vals[k]:null;return x===null&&y===null?null:(x||0)+(y||0)})}
 function render(){
@@ -459,16 +478,15 @@ function render(){
   const ins=l.vals.map((v,k)=>[v,k]).filter(([v])=>v!==null&&v>=LIM).sort((a,b)=>b[0]-a[0]);
   const al=$('pAlerta');
   if(ins.length){al.className='alerta on';al.innerHTML='<i>⚠</i><div><b></b><span></span></div>';al.querySelector('b').textContent='Inspeção pós chuva necessária em '+ins.length+' de '+PONTOS.length+' pontos';
-    al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+'. Chuva ≥ 2,0 mm em: '+ins.map(([v,k])=>PONTOS[k]+' ('+mm(v)+')').join(', ')+'.'}
+    al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+' – veja os pontos em vermelho abaixo.'}
   else{al.className='alerta off';al.innerHTML='<i>✓</i><div><b>Nenhum ponto exige inspeção pós chuva</b><span></span></div>';
-    al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+'. '+(l.max>0?'Maior chuva: '+mm(l.max)+'.':'Sem chuva registrada.')}
+    al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+'.'}
   // mês (soma das leituras do mês até a selecionada)
   const ym=l.data.slice(0,7),doMes=leituras.filter(x=>x.data.slice(0,7)===ym&&(x.data+x.hora)<=(l.data+l.hora)&&(ESVAZIA||x.hora==='07h'));
   const acum=PONTOS.map((_,k)=>doMes.reduce((a,x)=>a+(x.vals[k]||0),0));
   const lidos=acum.filter((_,k)=>doMes.some(x=>x.vals[k]!==null)).length||1;
   const mediaMes=acum.reduce((a,b)=>a+b,0)/lidos;
   const diasIns=new Set(doMes.filter(x=>x.insp).map(x=>x.data)).size;
-  const d24=dia24(l.hora==='07h'?l.data:soma(l.data,1));const max24=d24?Math.max(...d24.map(v=>v||0)):null;
   const K=[['Maior chuva da leitura',mm(l.max),l.max>0?(l.imax+1)+'. '+PONTOS[l.imax]:'sem chuva'],
     ['Pontos com inspeção',ins.length+' de '+PONTOS.length,'≥ 2,0 mm'],
     ['Acumulado no mês',mm(mediaMes),'média dos pontos'],
@@ -493,31 +511,53 @@ function render(){
   leituras.map((x,i)=>[x,i]).reverse().slice(0,30).forEach(([x,i])=>{const tr=document.createElement('tr');tr.className='click'+(i===atual?' atual':'');
     [br(x.data),x.hora+(x.pend?' *':''),mm(x.max),x.max>0?(x.imax+1)+'. '+PONTOS[x.imax]:'-',x.insp?String(x.insp):'-',x.resp].forEach((t,j)=>{const td=document.createElement('td');td.textContent=t;if(j===2||j===4)td.className='num';if(j===4&&x.insp){td.style.color='var(--red)';td.style.fontWeight='700'}tr.appendChild(td)});
     tr.addEventListener('click',()=>{atual=i;render();scrollTo({top:0,behavior:'smooth'})});tb.appendChild(tr)});
-  graf()}
-const svg=$('pGraf');
-function graf(){
-  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!leituras.length)return;
-  const l=leituras[atual],fim=l.hora==='07h'?l.data:soma(l.data,1),dias=[];
-  for(let i=29;i>=0;i--)dias.push(soma(fim,-i));
-  const k=$('pSerie').value;
+  graf(true)}
+function periodos(){
+  const meses=[...new Set(leituras.map(l=>diaDe(l).slice(0,7)))].sort().reverse();
+  const sel=$('pPer'),v=sel.value;opcoes(sel,[['tudo','Todo o período'],...meses.map(m=>[m,MES[+m.slice(5)-1][0].toUpperCase()+MES[+m.slice(5)-1].slice(1)+' '+m.slice(0,4)])]);
+  sel.value=[...sel.options].some(o=>o.value===v)?v:'tudo'}
+function graf(rolar){
+  const gsc=$('pGsc'),Wc=gsc.clientWidth,H=gsc.clientHeight;if(!Wc||!leituras.length)return;
+  const per=$('pPer').value,k=$('pSerie').value;let ini,fim;
+  const ds=leituras.map(diaDe).sort();
+  if(per==='tudo'){ini=ds[0];fim=ds[ds.length-1]}
+  else{ini=per+'-01';const u=new Date(+per.slice(0,4),+per.slice(5),0);fim=iso(u);if(fim>ds[ds.length-1])fim=ds[ds.length-1]<ini?fim:ds[ds.length-1]}
+  const dias=[];for(let d=ini;d<=fim&&dias.length<2000;d=soma(d,1))dias.push(d);
   const vs=dias.map(d=>{const v=dia24(d);if(!v)return null;const ok=v.filter(x=>x!==null);if(!ok.length)return null;
     return k==='media'?ok.reduce((a,b)=>a+b,0)/ok.length:k==='max'?Math.max(...ok):v[+k.slice(1)]});
   const top=Math.max(5,Math.ceil(Math.max(0,...vs.map(v=>v||0))/5)*5);
-  const pl=34,pr=8,pt=22,pb=26,iw=W-pl-pr,ih=H-pt-pb,bw=iw/dias.length,y=v=>pt+ih-(v/top*ih);
-  let g='';
-  for(let t=0;t<=top;t+=top/5)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(y(t)+4)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+Math.round(t)+'</text>';
-  dias.forEach((d,i)=>{const v=vs[i];if(v!==null&&v!==undefined){const h=ih*v/top;
-      g+='<rect x="'+(pl+i*bw+bw*.15)+'" y="'+(pt+ih-h)+'" width="'+(bw*.7)+'" height="'+Math.max(h,v>0?1:0)+'" rx="2" fill="'+(v>=LIM?'var(--red)':'var(--bar)')+'"><title>'+br(d)+': '+mm(v)+'</title></rect>'}
-    const passo=W<520?7:5;if((i%passo===0&&dias.length-1-i>=passo/2)||i===dias.length-1)g+='<text x="'+(pl+i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+br(d,true)+'</text>'});
-  g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(LIM)+'" y2="'+y(LIM)+'" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  const SLOT=24,W=Math.max(Wc,dias.length*SLOT),pr=8,pt=22,pb=26,iw=W-pr,ih=H-pt-pb,bw=iw/dias.length,y=v=>pt+ih-(v/top*ih);
+  const svg=$('pGraf');svg.setAttribute('width',W);svg.style.width=W+'px';
+  let g='',e='';
+  for(let t=0;t<=top;t+=top/5){g+='<line x1="0" x2="'+W+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line)"/>';e+='<text x="28" y="'+(y(t)+4)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+Math.round(t)+'</text>'}
+  e+='<text x="28" y="10" text-anchor="end" font-size="10" fill="var(--muted)">mm</text>';
+  const bar=Math.min(bw*.7,48),passo=Math.max(1,Math.ceil(46/bw)),sel=diaDe(leituras[atual]);
+  dias.forEach((d,i)=>{const v=vs[i],cx=i*bw+bw/2;
+    if(v!==null&&v!==undefined){const h=ih*v/top;g+='<rect x="'+(cx-bar/2)+'" y="'+(pt+ih-h)+'" width="'+bar+'" height="'+Math.max(h,v>0?1:0)+'" rx="2" fill="'+(v>=LIM?'var(--red)':'var(--bar)')+'" opacity="'+(d===sel?1:.8)+'"><title>'+br(d)+': '+mm(v)+'</title></rect>'}
+    if((dias.length-1-i)%passo===0)g+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--muted)"'+(d===sel?' font-weight="700"':'')+'>'+br(d,true)+'</text>'});
+  g+='<line x1="0" x2="'+W+'" y1="'+y(LIM)+'" y2="'+y(LIM)+'" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>';
   g+='<text x="'+(W-pr)+'" y="'+(y(LIM)-5)+'" text-anchor="end" font-size="10" font-weight="700" fill="var(--red)" stroke="var(--card)" stroke-width="3" paint-order="stroke">2,0 mm</text>';
-  g+='<text x="'+(pl-6)+'" y="10" text-anchor="end" font-size="10" fill="var(--muted)">mm</text>';
-  svg.innerHTML=g}
-const ro=new ResizeObserver(graf);ro.observe(svg);
+  svg.innerHTML=g;$('pEixo').innerHTML=e;
+  if(rolar)gsc.scrollLeft=gsc.scrollWidth}
+const ro=new ResizeObserver(()=>graf(false));ro.observe($('pGsc'));
 $('pLeit').addEventListener('change',()=>{atual=+$('pLeit').value;render()});
-$('pSerie').addEventListener('change',graf);
+$('pSerie').addEventListener('change',()=>graf(false));
+$('pPer').addEventListener('change',()=>graf(true));
 $('pUlt').addEventListener('click',()=>{atual=leituras.length-1;render()});
 $('pAtu').addEventListener('click',()=>carregarPainel(true));
+$('zBtn').addEventListener('click',()=>{$('zForm').hidden=false;$('zMsg').textContent='';$('zSenha').value='';$('zConf').value='';$('zSenha').focus()});
+$('zCanc').addEventListener('click',()=>{$('zForm').hidden=true});
+$('zOk').addEventListener('click',async()=>{
+  const m=$('zMsg');m.style.color='var(--red)';
+  if(!$('zSenha').value){m.textContent='Digite a senha.';return}
+  if($('zConf').value.trim().toUpperCase()!=='ZERAR'){m.textContent='Digite ZERAR para confirmar.';return}
+  m.style.color='var(--muted)';m.textContent='Zerando...';$('zOk').disabled=true;
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({acao:'zerar',senha:$('zSenha').value}),redirect:'follow'});const j=await r.json();
+    if(!j.ok){m.style.color='var(--red)';m.textContent=j.erro||'Não foi possível zerar.';return}
+    m.style.color='var(--ok)';m.textContent='Histórico zerado. '+(j.arquivadas||0)+' leitura(s) foram para a aba Arquivo da planilha.';
+    try{localStorage.removeItem(KCACHE)}catch(e){}cache=null;atual=-1;setTimeout(()=>{$('zForm').hidden=true;carregarPainel(true)},1800)}
+  catch(e){m.style.color='var(--red)';m.textContent='Sem conexão. Tente de novo com internet.'}
+  finally{$('zOk').disabled=false}});
 
 load();aba();
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
