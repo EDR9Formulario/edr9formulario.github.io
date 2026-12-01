@@ -1,8 +1,8 @@
 /* Funcionamento offline – RDO MCA / EDR-9
    Ao publicar uma atualização, aumente o número da VERSAO. */
-const VERSAO = 'edr9-v1';
+const VERSAO = 'edr9-v2';
 const ARQUIVOS = [
-  './', 'index.html', 'intro.js', 'jspdf.umd.min.js',
+  './', 'index.html', 'pluviometria.html', 'manifest-pluviometria.json', 'intro.js', 'jspdf.umd.min.js',
   'icone.png', 'icone-192.png', 'icone-512.png', 'manifest.json'
 ];
 
@@ -25,7 +25,6 @@ self.addEventListener('fetch', e => {
   const proprio = url.origin === self.location.origin;
   const fonte = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!proprio && !fonte) return; // WhatsApp e outros sites passam direto
-  if (proprio && url.pathname.endsWith('pluviometria.html')) return; // pluviometria ainda não usa o modo offline
 
   // Páginas: tenta a internet primeiro (para pegar atualizações) e usa a cópia salva sem sinal
   if (req.mode === 'navigate' || (proprio && url.pathname.endsWith('.html'))) {
@@ -34,7 +33,7 @@ self.addEventListener('fetch', e => {
         if (r.ok) { const cp = r.clone(); caches.open(VERSAO).then(c => c.put(req, cp)); }
         return r;
       }).catch(() => caches.match(req, { ignoreSearch: true })
-        .then(r => r || caches.match('index.html')))
+        .then(r => r || caches.match(url.pathname.endsWith('pluviometria.html') ? 'pluviometria.html' : 'index.html')))
     );
     return;
   }

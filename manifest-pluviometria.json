@@ -1,0 +1,15 @@
+{
+  "name": "Pluviometria MCA / EDR-9",
+  "short_name": "Pluviometria",
+  "description": "Leituras de chuva das 07h e 19h e painel pluviométrico – EDR-9",
+  "start_url": "pluviometria.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#004d4e",
+  "theme_color": "#004d4e",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
