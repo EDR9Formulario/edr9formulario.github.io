@@ -486,8 +486,8 @@ function render(){
   const esc=Math.max(10,Math.ceil(l.max/5)*5),bx=$('pBarras');bx.textContent='';
   l.vals.forEach((v,k)=>{const r=document.createElement('div');r.className='br'+(v!==null&&v>LIM2?' alto':v!==null&&v>=LIM?' insp':'');
     const tag=v===null?['c','sem leitura']:v>LIM2?['r','Inspeção']:v>=LIM?['a','Inspeção']:v>0?['g','OK']:['c','Sem chuva'];
-    r.innerHTML='<div class="n"></div><div><div class="nm"><span></span><span class="tag '+tag[0]+'"></span></div><div class="trk"><div class="fill"></div><div class="lim"></div></div></div><div class="v"></div>';
-    r.querySelector('.n').textContent=k+1;r.querySelector('.nm span').textContent=PONTOS[k];r.querySelector('.tag').textContent=tag[1];
+    r.innerHTML='<div class="n"></div><div><div class="nm"><span></span></div><div class="trk"><div class="fill"></div><div class="lim"></div></div></div><div class="v"></div>';
+    r.querySelector('.n').textContent=k+1;r.querySelector('.nm span').textContent=PONTOS[k];
     const f=r.querySelector('.fill');f.style.width=((v||0)/esc*100)+'%';if(v>LIM2)f.style.background='var(--red)';else if(v>=LIM)f.style.background='var(--amb)';
     r.querySelector('.lim').style.left=(LIM/esc*100)+'%';r.querySelector('.v').textContent=v===null?'-':mm(v);bx.appendChild(r)});
   // ranking
