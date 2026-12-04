@@ -224,7 +224,6 @@ tr.atual td{background:var(--tint);font-weight:600}
   <p class="note" id="pInfo" style="margin:-4px 2px 10px"></p>
   <div id="pVazio" class="card vazio-p" hidden>Nenhuma leitura salva ainda. Assim que o pessoal lançar a primeira, o painel aparece aqui.</div>
   <div id="pConteudo">
-    <div class="alerta" id="pAlerta"></div>
     <div class="kpis" id="pKpis"></div>
     <div class="card">
       <h2 id="pTit">Chuva por ponto</h2>
@@ -469,11 +468,6 @@ function dia24(d){ // chuva do dia d: das 07h de d às 07h de d+1 (19h de d + 07
 function render(){
   const l=leituras[atual];$('pLeit').value=String(atual);
   const ins=l.vals.map((v,k)=>[v,k]).filter(([v])=>v!==null&&v>=LIM).sort((a,b)=>b[0]-a[0]);
-  const al=$('pAlerta');
-  if(ins.length){al.className='alerta on'+(l.max>LIM2?' alto':'');al.innerHTML='<i>⚠</i><div><b></b><span></span></div>';al.querySelector('b').textContent='Inspeção pós chuva necessária em '+ins.length+' de '+PONTOS.length+' pontos';
-    al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+' – veja os pontos destacados abaixo.'}
-  else{al.className='alerta off';al.innerHTML='<i>✓</i><div><b>Nenhum ponto exige inspeção pós chuva</b><span></span></div>';
-    al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+'.'}
   // mês (soma das leituras do mês até a selecionada)
   const ym=l.data.slice(0,7),doMes=leituras.filter(x=>x.data.slice(0,7)===ym&&(x.data+x.hora)<=(l.data+l.hora)&&(ESVAZIA||x.hora==='07h'));
   const acum=PONTOS.map((_,k)=>doMes.reduce((a,x)=>a+(x.vals[k]||0),0));
