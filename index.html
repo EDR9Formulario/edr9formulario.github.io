@@ -63,6 +63,7 @@ button,a.btn{font:inherit;font-weight:600;font-size:15px;border-radius:10px;padd
 .wa{background:#25d366;border-color:#25d366;color:#08331a}
 .ghost{background:transparent;color:var(--text);border-color:var(--line)}
 #msg{min-height:20px;margin-top:10px;font-size:13px;color:var(--muted)}
+#msgP{font-size:13px;color:var(--muted);margin-top:4px}
 footer{text-align:center;font-size:11px;color:var(--muted);padding-bottom:10px}
 .ens{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg)}
 .ens input,.ens select{background:var(--card)}
@@ -74,7 +75,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding-bottom:10px}
 .add{width:100%;background:transparent;color:var(--green);border:1px dashed var(--green)}
 :root[data-theme="dark"] .add{color:var(--teal);border-color:var(--teal)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .add{color:var(--teal);border-color:var(--teal)}}
-@media print{header{background:none;color:#000}.actions,#msg{display:none}}
+@media print{header{background:none;color:#000}.actions,#msg,#msgP{display:none}}
 </style>
 </head>
 <body>
@@ -132,6 +133,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding-bottom:10px}
     <button class="ghost" id="limpar" type="button">Limpar</button>
   </div>
   <div id="msg" role="status"></div>
+  <div id="msgP" role="status"></div>
 </main>
 <footer>© MCA 2026</footer>
 <script src="jspdf.umd.min.js"></script>
@@ -389,6 +391,7 @@ $('pdf').addEventListener('click',()=>{
     if(fotos.length||docs.length){setTimeout(()=>{baixarFotos().catch(()=>aviso('PDF gerado, mas não foi possível baixar as fotos.'))},800);
       aviso('PDF e fotos (.zip) gerados. Compartilhe os dois no grupo.')}
     else aviso('PDF gerado. Agora é só compartilhar no grupo.');
+    enviarRDO();
   }catch(x){aviso('Não foi possível gerar o PDF.')}
 });
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -456,6 +459,29 @@ function entrada(inp,lista,max,nome,m,q){
     for(const f of arq.slice(0,Math.max(vagas,0))){try{lista.push(await lerFoto(f,m,q))}catch(x){aviso('Não foi possível ler uma das imagens.')}}
     desenhar();
   })}
+/* ---------- envio para a planilha (o PDF não depende disso) ---------- */
+const API='https://script.google.com/macros/s/AKfycbxaZWBLJ-yYSWOV5PFXKPxbi3vhY9MlsnVRTcRxsFJZ2NyeJ2fYrl-q9f5fzAmn6EId/exec';
+const KFILA='mca_rdo_fila';
+function lerJ(k,d){try{return JSON.parse(localStorage.getItem(k)||'')??d}catch(e){return d}}
+function gravJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function statusP(t){$('msgP').textContent=t}
+function dadosRDO(){const v=i=>$(i).value.trim();
+  return {acao:'rdo',t:Date.now(),id:[$('data').value,v('turno'),v('resp')].join('|'),data:$('data').value,turno:v('turno'),inicio:v('inicio'),resp:v('resp'),local:v('local'),
+    tempo:v('tempo'),vias:v('vias'),desc:v('desc'),equip:v('equip'),aten:v('aten'),ocor:v('ocor'),
+    docs:docs.map(d=>(d.leg||'').trim()||'Sem descrição'),nfotos:fotos.length,
+    ensaios:linhasEns().map(e=>({lab:e.lab||'',cp:!!e.cp,tipo:e.tipo||'',local:e.local||'',gc:pct(e.gc),um:pct(e.um),res:e.res||''}))}}
+async function postRDO(c){const r=await fetch(API,{method:'POST',body:JSON.stringify(c),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.erro||'erro');return j}
+async function syncRDO(){
+  if(syncRDO.rodando)return;syncRDO.rodando=true;let ok=0;
+  try{for(const c of lerJ(KFILA,[])){try{await postRDO(c);gravJ(KFILA,lerJ(KFILA,[]).filter(x=>!(x.id===c.id&&x.t===c.t)));ok++}catch(e){break}}}
+  finally{syncRDO.rodando=false}
+  const resto=lerJ(KFILA,[]).length;
+  if(resto)statusP('Sem sinal: '+resto+' RDO(s) guardado(s) no celular. Vão para a planilha quando a internet voltar.');
+  else if(ok)statusP('✓ RDO registrado na planilha.');
+  return ok}
+function enviarRDO(){const c=dadosRDO();gravJ(KFILA,lerJ(KFILA,[]).filter(x=>x.id!==c.id).concat([c]));statusP('Registrando o RDO na planilha...');syncRDO()}
+addEventListener('online',syncRDO);setInterval(()=>{if(navigator.onLine&&lerJ(KFILA,[]).length)syncRDO()},60000);
+setTimeout(syncRDO,2000);
 entrada('fotoin',fotos,MAXF,'fotos',1000,0.7);
 entrada('docin',docs,MAXD,'documentos',1600,0.8);
 load();
