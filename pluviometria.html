@@ -102,28 +102,32 @@ h2{margin:0 0 10px;font-size:15px;color:var(--green)}
 .pt .mm input{background:var(--card);text-align:right;padding-right:40px;font-weight:600}
 .pt .mm span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none}
 .pt.vazio{border-style:dashed}
-.pt.insp{border-color:var(--red);background:var(--redt)}
-.pt.insp .mm input{color:var(--red)}
+.pt.insp{border-color:var(--amb);background:var(--ambt)}
+.pt.insp .mm input{color:var(--amb)}
+.pt.alto{border-color:var(--red);background:var(--redt)}
+.pt.alto .mm input{color:var(--red)}
+input:disabled{opacity:1;-webkit-text-fill-color:var(--text);color:var(--text);background:var(--tint);cursor:not-allowed}
 .aviso{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:13.5px;display:none}
 .aviso.on{display:block;background:var(--redt);border:1px solid var(--red);color:var(--red)}
 .aviso.ok{display:block;background:var(--okt);border:1px solid var(--ok);color:var(--ok)}
 .aviso b{display:block;font-size:15px}
 /* painel */
 .alerta{border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start}
-.alerta.on{background:var(--redt);border:1px solid var(--red);color:var(--red)}
+.alerta.on{background:var(--ambt);border:1px solid var(--amb);color:var(--amb)}
+.alerta.on.alto{background:var(--redt);border-color:var(--red);color:var(--red)}
 .alerta.off{background:var(--okt);border:1px solid var(--ok);color:var(--ok)}
 .alerta.vz{background:var(--card);border:1px solid var(--line);color:var(--muted)}
 .alerta b{display:block;font-size:16px;margin-bottom:2px}
 .alerta span{font-size:13px;color:var(--text)}
 .alerta i{font-style:normal;font-size:20px;line-height:1.2;flex:none;width:26px;text-align:center}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 .kpi small{display:block;font-size:12px;color:var(--muted)}
 .kpi b{display:block;font-size:clamp(20px,5vw,26px);color:var(--green);line-height:1.2;margin-top:2px;white-space:nowrap}
 :root[data-theme="dark"] .kpi b{color:var(--teal)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kpi b{color:var(--teal)}}
 .kpi em{font-style:normal;font-size:12px;color:var(--muted);display:block}
-@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi:last-child{grid-column:1/-1}}
 .barras{display:grid;gap:6px}
 .br{display:grid;grid-template-columns:24px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:13.5px}
 .br .n{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--green);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -131,14 +135,14 @@ h2{margin:0 0 10px;font-size:15px;color:var(--green)}
 .br .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trk{height:9px;background:var(--tint);border-radius:5px;position:relative}
 .trk .fill{height:100%;border-radius:5px;background:var(--bar)}
-.trk .lim{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red);opacity:.7}
+.trk .lim{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--amb);opacity:.8}
 .br .v{text-align:right;font-weight:700;white-space:nowrap}
-.br.insp .v{color:var(--red)}
+.br.insp .v{color:var(--amb)}.br.alto .v{color:var(--red)}
 .tag{font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;white-space:nowrap}
-.tag.r{background:var(--redt);color:var(--red)}.tag.g{background:var(--okt);color:var(--ok)}.tag.c{background:var(--tint);color:var(--muted)}
+.tag.a{background:var(--ambt);color:var(--amb)}.tag.r{background:var(--redt);color:var(--red)}.tag.g{background:var(--okt);color:var(--ok)}.tag.c{background:var(--tint);color:var(--muted)}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
 .leg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--bar)}
-.leg span.l::before{width:2px;background:var(--red)}
+.leg span.l::before{width:2px;background:var(--amb)}
 .fig{position:relative;height:240px;margin-top:8px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig>svg.eixo{right:auto;width:34px}
@@ -184,7 +188,7 @@ tr.atual td{background:var(--tint);font-weight:600}
   <div class="card">
     <div class="field"><label for="resp">Responsável</label><select id="resp"></select></div>
     <div class="row">
-      <div class="field"><label for="data">Data da leitura</label><input id="data" type="date"></div>
+      <div class="field"><label for="data">Data da leitura</label><input id="data" type="date" disabled title="Data do dia (não editável)"></div>
       <div class="field"><label for="hora">Leitura</label><select id="hora"><option value="07h">07h</option><option value="19h">19h</option></select></div>
     </div>
     <div class="periodo" id="periodo"></div>
@@ -194,8 +198,7 @@ tr.atual td{background:var(--tint);font-weight:600}
   <div class="card">
     <label>Chuva por ponto (mm)</label>
     <div class="pts" id="pts"></div>
-    <div class="aviso" id="aviso"></div>
-    <p class="hint">Digite só o número (ex.: 2,5). Sem chuva, coloque 0. A partir de 2,0 mm o ponto fica vermelho: inspeção pós chuva.</p>
+    <p class="hint">Digite só o número (ex.: 2,5). Sem chuva, coloque 0. A partir de 2,0 mm o ponto fica amarelo (inspeção pós chuva). Acima de 20 mm fica vermelho.</p>
   </div>
 
   <div class="card">
@@ -226,14 +229,14 @@ tr.atual td{background:var(--tint);font-weight:600}
     <div class="card">
       <h2 id="pTit">Chuva por ponto</h2>
       <div class="barras" id="pBarras"></div>
-      <div class="leg"><span>Chuva da leitura</span><span class="l">Limite de 2,0 mm (inspeção pós chuva)</span></div>
+      <div class="leg"><span>Chuva da leitura</span><span class="l">2,0 mm: inspeção pós chuva · vermelho acima de 20 mm</span></div>
     </div>
     <div class="two">
       <div class="card">
         <h2>Chuva por dia</h2>
         <div class="sel"><select id="pPer" aria-label="Período do gráfico"></select><select id="pSerie" aria-label="Série do gráfico"></select></div>
         <div class="fig"><svg id="pEixo" class="eixo" aria-hidden="true"></svg><div class="gsc" id="pGsc"><svg id="pGraf" role="img" aria-label="Gráfico de chuva diária"></svg></div></div>
-        <p class="note">Cada dia vai das 07h às 07h do dia seguinte (leitura das 19h + leitura das 07h seguinte). Vermelho: ≥ 2,0 mm. Arraste para o lado para ver dias anteriores.</p>
+        <p class="note">Cada dia vai das 07h às 07h do dia seguinte (leitura das 19h + leitura das 07h seguinte). Amarelo: a partir de 2,0 mm. Vermelho: acima de 20 mm. Arraste para o lado para ver dias anteriores.</p>
       </div>
       <div class="card">
         <h2 id="pTMes">Acumulado do mês</h2>
@@ -244,17 +247,6 @@ tr.atual td{background:var(--tint);font-weight:600}
       <h2>Histórico de leituras</h2>
       <div class="scroll"><table><thead><tr><th>Data</th><th>Leitura</th><th class="num">Maior</th><th>Ponto</th><th class="num">≥ 2,0 mm</th><th>Responsável</th></tr></thead><tbody id="pHist"></tbody></table></div>
       <p class="note">Toque numa linha para ver aquela leitura.</p>
-    </div>
-    <div class="card">
-      <h2 style="color:var(--red)">Zerar histórico</h2>
-      <button class="danger" id="zBtn" type="button">Zerar histórico</button>
-      <p class="hint" style="color:var(--red);font-weight:600">Atenção: ao usar esta opção, todo o histórico será perdido do painel.</p>
-      <div class="zform" id="zForm" hidden>
-        <div class="field"><label for="zSenha">Senha</label><input id="zSenha" type="password" autocomplete="off"></div>
-        <div class="field"><label for="zConf">Digite ZERAR para confirmar</label><input id="zConf" autocomplete="off" autocapitalize="characters"></div>
-        <div class="actions"><button class="danger" id="zOk" type="button">Confirmar e zerar</button><button class="ghost" id="zCanc" type="button">Cancelar</button></div>
-        <div id="zMsg" role="status"></div>
-      </div>
     </div>
   </div>
 </section>
@@ -270,9 +262,9 @@ const API='https://script.google.com/macros/s/AKfycbyidNEw_-aNEByzJ31Z6piTAg4Vgo
 /* true = o pluviômetro é esvaziado a cada leitura (07h cobre 19h-07h, 19h cobre 07h-19h).
    false = cada leitura é o acumulado de 24 h; os totais usam só a leitura das 07h. */
 const ESVAZIA=true;
-const LIM=2.0;
+const LIM=2.0,LIM2=20.0; /* amarelo a partir de 2,0 mm; vermelho acima de 20 mm */
 const PONTOS=['Pilha de rejeito','Canteiro Civil Master','Dreno 01 / Frente 1 e 2','Canteiro EDR9','Dep. geomembrana','Dreno 1 / Frente 3','E.M.O-02','Pilha material orgânico','Dreno 1 / Frente 4','A.S-06','Ombreira Esquerda (mirante)','Ombreira Direita','Canteiro Colem','Bota Fora 2'];
-const NOMES=["Wilamir Oliveira Brandão", "Sergio Tadeu Ferreira Rodrigues", "Cleiton dos Reis de Souza", "Geovani Magalhaes Madruga", "Jorge Marcos Gomes da Silva", "Andre Luiz Oliveira de Souza", "Frederico Rosa Bittencourt", "Diego Rodrigues Colares", "Jaime Antunes Rodrigues", "Grilmar Santana Chagas", "Soney Santos Silva", "Julio Cesar de Sousa", "Alexsandro Pires de Oliveira", "Diego Rodrigo Marinho Dias", "Paulo Roberto Paes", "Rudson Fernando Silva", "Norton Grey Barbosa de Oliveira", "Lucas Eric Balbino Dias"].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+const NOMES=["Alexandro Pires de Oliveira","André Luiz de Souza","Diego Marinho Dias","Diego Rodrigues Colares","Geovane Magalhães Madruga","Jaime Antunes Rodrigues","Wilamir Brandão"].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 const KEY='mca_pluv2',KFILA='mca_pluv2_fila',KCACHE='mca_pluv2_cache';
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 let vals=PONTOS.map(()=>''),sujo=false,chaveAtual='',busca=0;
@@ -321,12 +313,8 @@ function desenhar(){
 }
 function atualizar(){
   $('periodo').innerHTML='<strong>Período:</strong> ';$('periodo').append(periodoDe($('data').value,$('hora').value)||'-');
-  const ins=[];
-  vals.forEach((v,k)=>{const n=num(v),el=$('p'+k);if(!el)return;const r=el.parentNode.parentNode;r.classList.toggle('vazio',n===null);r.classList.toggle('insp',n!==null&&!isNaN(n)&&n>=LIM);if(n>=LIM)ins.push(k)});
-  const av=$('aviso'),lidos=vals.filter(v=>num(v)!==null).length;
-  if(ins.length){av.className='aviso on';av.innerHTML='<b>⚠ Inspeção pós chuva necessária</b>';av.append(ins.length+' ponto(s) em vermelho acima.')}
-  else if(lidos===PONTOS.length){av.className='aviso ok';av.innerHTML='<b>✓ Nenhum ponto exige inspeção</b>';av.append('Todos os pontos abaixo de 2,0 mm.')}
-  else av.className='aviso'}
+  vals.forEach((v,k)=>{const n=num(v),el=$('p'+k);if(!el)return;const r=el.parentNode.parentNode,ok=n!==null&&!isNaN(n);
+    r.classList.toggle('vazio',n===null);r.classList.toggle('insp',ok&&n>=LIM&&n<=LIM2);r.classList.toggle('alto',ok&&n>LIM2)})}
 async function buscar(forcar){
   const d=$('data').value,h=$('hora').value;if(!d||!h)return;
   if(sujo&&!forcar&&chaveAtual===chave())return;
@@ -383,7 +371,7 @@ async function copiar(){const t=texto();
 function montarPDF(){
   const J=window.jspdf.jsPDF,doc=new J({unit:'mm',format:'a4'});
   const LW=3.364,W=210,H=297,M=16,CW=W-2*M,G=4;
-  const green=[0,77,78],tint=[227,241,239],line=[183,199,198],txt=[43,43,45],muted=[107,123,122],RED=[179,38,30],REDT=[251,233,231];
+  const green=[0,77,78],tint=[227,241,239],line=[183,199,198],txt=[43,43,45],muted=[107,123,122],RED=[179,38,30],REDT=[251,233,231],AMB=[154,103,0],AMBT=[255,244,214];
   let y=0;
   doc.setFillColor(...green);doc.rect(0,0,W,26,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('PLUVIOMETRIA',M,16);
   try{doc.addImage(LOGO,'PNG',W-M-12*LW,7,12*LW,12)}catch(e){}
@@ -397,17 +385,18 @@ function montarPDF(){
   const cN=12,rh=8.2;
   doc.setFillColor(...green);doc.rect(M,y,CW,8,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(8.5);
   doc.text('Nº',M+cN/2,y+5.3,{align:'center'});doc.text('PONTO DE MEDIÇÃO',M+cN+3,y+5.3);doc.text('CHUVA (mm)',M+CW-3,y+5.3,{align:'right'});y+=8;
-  let ins=0;
-  PONTOS.forEach((p,k)=>{const n=num(vals[k]),alto=n!==null&&n>=LIM;if(alto)ins++;
-    doc.setFillColor(...(alto?REDT:(k%2?[246,250,249]:[255,255,255])));doc.setDrawColor(...line);doc.rect(M,y,CW,rh,'FD');
+  let ins=0,alt=0;
+  PONTOS.forEach((p,k)=>{const n=num(vals[k]),insp=n!==null&&n>=LIM,alto=n!==null&&n>LIM2;if(insp)ins++;if(alto)alt++;
+    doc.setFillColor(...(alto?REDT:insp?AMBT:(k%2?[246,250,249]:[255,255,255])));doc.setDrawColor(...line);doc.rect(M,y,CW,rh,'FD');
     doc.setTextColor(...green);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(String(k+1),M+cN/2,y+5.4,{align:'center'});
     doc.setTextColor(...txt);doc.setFont('helvetica','normal');doc.text(p,M+cN+3,y+5.4);
     if(n===null){doc.setTextColor(...muted);doc.setFont('helvetica','italic');doc.setFontSize(9);doc.text('sem leitura',M+CW-3,y+5.4,{align:'right'})}
-    else{doc.setTextColor(...(alto?RED:txt));doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(mm(n)+(alto?'  INSPEÇÃO':''),M+CW-3,y+5.5,{align:'right'})}
+    else{doc.setTextColor(...(alto?RED:insp?AMB:txt));doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(mm(n)+(insp?'  INSPEÇÃO':''),M+CW-3,y+5.5,{align:'right'})}
     y+=rh});
   y+=6;
-  doc.setFillColor(...(ins?REDT:[228,244,232]));doc.setDrawColor(...(ins?RED:[30,123,58]));doc.roundedRect(M,y,CW,11,2,2,'FD');
-  doc.setTextColor(...(ins?RED:[30,123,58]));doc.setFont('helvetica','bold');doc.setFontSize(10.5);
+  const cF=alt?REDT:ins?AMBT:[228,244,232],cT=alt?RED:ins?AMB:[30,123,58];
+  doc.setFillColor(...cF);doc.setDrawColor(...cT);doc.roundedRect(M,y,CW,11,2,2,'FD');
+  doc.setTextColor(...cT);doc.setFont('helvetica','bold');doc.setFontSize(10.5);
   doc.text(ins?'Inspeção pós chuva necessária em '+ins+' ponto(s) (≥ 2,0 mm)':'Nenhum ponto exige inspeção pós chuva',M+4,y+7.2);y+=11+7;
   const o=$('obs').value.trim();
   if(o){doc.setFont('helvetica','normal');doc.setFontSize(10.5);const ln=doc.splitTextToSize(o,CW-8);
@@ -421,13 +410,17 @@ function load(){
   const d=lerJSON(KEY,{});
   if(d.resp&&NOMES.includes(d.resp))$('resp').value=d.resp;
   $('obs').value=d.obs||'';
-  if(d.data)$('data').value=d.data;if(d.hora)$('hora').value=d.hora;
+  if(d.hora)$('hora').value=d.hora;
   if(Array.isArray(d.vals)&&d.vals.length===PONTOS.length)vals=d.vals.map(x=>x||'');
-  sujo=!!d.sujo;chaveAtual=d.chave||'';
-  if(!d.data||!sujo){const t=new Date(),h=t.getHours();$('data').value=iso(t);$('hora').value=h>=13?'19h':'07h'}
+  const hoje=iso(new Date());$('data').value=hoje;
+  sujo=!!d.sujo&&d.data===hoje;chaveAtual=sujo?(d.chave||''):'';
+  if(!sujo){vals=PONTOS.map(()=>'');$('obs').value='';$('hora').value=new Date().getHours()>=13?'19h':'07h'}
   desenhar();atualizar();buscar(false);sincronizar()}
 
 $('resp').addEventListener('change',save);
+/* a data é sempre a do dia: se a página ficou aberta e virou o dia, atualiza */
+function conferirDia(){const h=iso(new Date());if($('data').value!==h&&!sujo){$('data').value=h;save();atualizar();buscar(true)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferirDia()});setInterval(conferirDia,60000);
 $('obs').addEventListener('input',()=>{marcarSujo()});
 ['data','hora'].forEach(i=>$(i).addEventListener('change',()=>{
   if(sujo&&chaveAtual&&chaveAtual!==chave()&&!confirm('Há valores não salvos. Trocar mesmo assim?')){const [a,b]=chaveAtual.split('|');$('data').value=a;$('hora').value=b;atualizar();return}
@@ -477,8 +470,8 @@ function render(){
   const l=leituras[atual];$('pLeit').value=String(atual);
   const ins=l.vals.map((v,k)=>[v,k]).filter(([v])=>v!==null&&v>=LIM).sort((a,b)=>b[0]-a[0]);
   const al=$('pAlerta');
-  if(ins.length){al.className='alerta on';al.innerHTML='<i>⚠</i><div><b></b><span></span></div>';al.querySelector('b').textContent='Inspeção pós chuva necessária em '+ins.length+' de '+PONTOS.length+' pontos';
-    al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+' – veja os pontos em vermelho abaixo.'}
+  if(ins.length){al.className='alerta on'+(l.max>LIM2?' alto':'');al.innerHTML='<i>⚠</i><div><b></b><span></span></div>';al.querySelector('b').textContent='Inspeção pós chuva necessária em '+ins.length+' de '+PONTOS.length+' pontos';
+    al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+' – veja os pontos destacados abaixo.'}
   else{al.className='alerta off';al.innerHTML='<i>✓</i><div><b>Nenhum ponto exige inspeção pós chuva</b><span></span></div>';
     al.querySelector('span').textContent='Leitura das '+l.hora+' de '+br(l.data)+'.'}
   // mês (soma das leituras do mês até a selecionada)
@@ -486,20 +479,22 @@ function render(){
   const acum=PONTOS.map((_,k)=>doMes.reduce((a,x)=>a+(x.vals[k]||0),0));
   const lidos=acum.filter((_,k)=>doMes.some(x=>x.vals[k]!==null)).length||1;
   const mediaMes=acum.reduce((a,b)=>a+b,0)/lidos;
-  const diasIns=new Set(doMes.filter(x=>x.insp).map(x=>x.data)).size;
+  // acumulado do dia: todas as aferições da data (07h + 19h), média dos pontos
+  const doDia=leituras.filter(x=>x.data===l.data&&(x.data+x.hora)<=(l.data+l.hora));
+  const aDia=PONTOS.map((_,k)=>doDia.some(x=>x.vals[k]!==null)?doDia.reduce((a,x)=>a+(x.vals[k]||0),0):null).filter(v=>v!==null);
+  const mediaDia=aDia.length?aDia.reduce((a,b)=>a+b,0)/aDia.length:0;
   const K=[['Maior chuva da leitura',mm(l.max),l.max>0?(l.imax+1)+'. '+PONTOS[l.imax]:'sem chuva'],
-    ['Pontos com inspeção',ins.length+' de '+PONTOS.length,'≥ 2,0 mm'],
-    ['Acumulado no mês',mm(mediaMes),'média dos pontos'],
-    ['Dias com inspeção',String(diasIns),'em '+MES[+ym.slice(5)-1]]];
+    ['Acumulado do dia',mm(mediaDia),doDia.map(x=>x.hora).join(' + ')+' · média dos pontos'],
+    ['Acumulado no mês',mm(mediaMes),'média dos pontos']];
   $('pKpis').textContent='';K.forEach(([a,b,c])=>{const d=document.createElement('div');d.className='kpi';const s=document.createElement('small');s.textContent=a;const bb=document.createElement('b');bb.textContent=b;const e=document.createElement('em');e.textContent=c;d.append(s,bb,e);$('pKpis').appendChild(d)});
   // barras
   $('pTit').textContent='Chuva por ponto · '+periodoDe(l.data,l.hora);
   const esc=Math.max(10,Math.ceil(l.max/5)*5),bx=$('pBarras');bx.textContent='';
-  l.vals.forEach((v,k)=>{const r=document.createElement('div');r.className='br'+(v!==null&&v>=LIM?' insp':'');
-    const tag=v===null?['c','sem leitura']:v>=LIM?['r','Inspeção']:v>0?['g','OK']:['c','Sem chuva'];
+  l.vals.forEach((v,k)=>{const r=document.createElement('div');r.className='br'+(v!==null&&v>LIM2?' alto':v!==null&&v>=LIM?' insp':'');
+    const tag=v===null?['c','sem leitura']:v>LIM2?['r','Inspeção']:v>=LIM?['a','Inspeção']:v>0?['g','OK']:['c','Sem chuva'];
     r.innerHTML='<div class="n"></div><div><div class="nm"><span></span><span class="tag '+tag[0]+'"></span></div><div class="trk"><div class="fill"></div><div class="lim"></div></div></div><div class="v"></div>';
     r.querySelector('.n').textContent=k+1;r.querySelector('.nm span').textContent=PONTOS[k];r.querySelector('.tag').textContent=tag[1];
-    const f=r.querySelector('.fill');f.style.width=((v||0)/esc*100)+'%';if(v>=LIM)f.style.background='var(--red)';
+    const f=r.querySelector('.fill');f.style.width=((v||0)/esc*100)+'%';if(v>LIM2)f.style.background='var(--red)';else if(v>=LIM)f.style.background='var(--amb)';
     r.querySelector('.lim').style.left=(LIM/esc*100)+'%';r.querySelector('.v').textContent=v===null?'-':mm(v);bx.appendChild(r)});
   // ranking
   $('pTMes').textContent='Acumulado de '+MES[+ym.slice(5)-1]+' por ponto';
@@ -509,7 +504,7 @@ function render(){
   // histórico
   const tb=$('pHist');tb.textContent='';
   leituras.map((x,i)=>[x,i]).reverse().slice(0,30).forEach(([x,i])=>{const tr=document.createElement('tr');tr.className='click'+(i===atual?' atual':'');
-    [br(x.data),x.hora+(x.pend?' *':''),mm(x.max),x.max>0?(x.imax+1)+'. '+PONTOS[x.imax]:'-',x.insp?String(x.insp):'-',x.resp].forEach((t,j)=>{const td=document.createElement('td');td.textContent=t;if(j===2||j===4)td.className='num';if(j===4&&x.insp){td.style.color='var(--red)';td.style.fontWeight='700'}tr.appendChild(td)});
+    [br(x.data),x.hora+(x.pend?' *':''),mm(x.max),x.max>0?(x.imax+1)+'. '+PONTOS[x.imax]:'-',x.insp?String(x.insp):'-',x.resp].forEach((t,j)=>{const td=document.createElement('td');td.textContent=t;if(j===2||j===4)td.className='num';if(j===4&&x.insp){td.style.color=x.max>LIM2?'var(--red)':'var(--amb)';td.style.fontWeight='700'}tr.appendChild(td)});
     tr.addEventListener('click',()=>{atual=i;render();scrollTo({top:0,behavior:'smooth'})});tb.appendChild(tr)});
   graf(true)}
 function periodos(){
@@ -533,10 +528,10 @@ function graf(rolar){
   e+='<text x="28" y="10" text-anchor="end" font-size="10" fill="var(--muted)">mm</text>';
   const bar=Math.min(bw*.7,48),passo=Math.max(1,Math.ceil(46/bw)),sel=diaDe(leituras[atual]);
   dias.forEach((d,i)=>{const v=vs[i],cx=i*bw+bw/2;
-    if(v!==null&&v!==undefined){const h=ih*v/top;g+='<rect x="'+(cx-bar/2)+'" y="'+(pt+ih-h)+'" width="'+bar+'" height="'+Math.max(h,v>0?1:0)+'" rx="2" fill="'+(v>=LIM?'var(--red)':'var(--bar)')+'" opacity="'+(d===sel?1:.8)+'"><title>'+br(d)+': '+mm(v)+'</title></rect>'}
+    if(v!==null&&v!==undefined){const h=ih*v/top;g+='<rect x="'+(cx-bar/2)+'" y="'+(pt+ih-h)+'" width="'+bar+'" height="'+Math.max(h,v>0?1:0)+'" rx="2" fill="'+(v>LIM2?'var(--red)':v>=LIM?'var(--amb)':'var(--bar)')+'" opacity="'+(d===sel?1:.8)+'"><title>'+br(d)+': '+mm(v)+'</title></rect>'}
     if((dias.length-1-i)%passo===0)g+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--muted)"'+(d===sel?' font-weight="700"':'')+'>'+br(d,true)+'</text>'});
-  g+='<line x1="0" x2="'+W+'" y1="'+y(LIM)+'" y2="'+y(LIM)+'" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>';
-  g+='<text x="'+(W-pr)+'" y="'+(y(LIM)-5)+'" text-anchor="end" font-size="10" font-weight="700" fill="var(--red)" stroke="var(--card)" stroke-width="3" paint-order="stroke">2,0 mm</text>';
+  g+='<line x1="0" x2="'+W+'" y1="'+y(LIM)+'" y2="'+y(LIM)+'" stroke="var(--amb)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  g+='<text x="'+(W-pr)+'" y="'+(y(LIM)-5)+'" text-anchor="end" font-size="10" font-weight="700" fill="var(--amb)" stroke="var(--card)" stroke-width="3" paint-order="stroke">2,0 mm</text>';
   svg.innerHTML=g;$('pEixo').innerHTML=e;
   if(rolar)gsc.scrollLeft=gsc.scrollWidth}
 const ro=new ResizeObserver(()=>graf(false));ro.observe($('pGsc'));
@@ -545,20 +540,6 @@ $('pSerie').addEventListener('change',()=>graf(false));
 $('pPer').addEventListener('change',()=>graf(true));
 $('pUlt').addEventListener('click',()=>{atual=leituras.length-1;render()});
 $('pAtu').addEventListener('click',()=>carregarPainel(true));
-$('zBtn').addEventListener('click',()=>{$('zForm').hidden=false;$('zMsg').textContent='';$('zSenha').value='';$('zConf').value='';$('zSenha').focus()});
-$('zCanc').addEventListener('click',()=>{$('zForm').hidden=true});
-$('zOk').addEventListener('click',async()=>{
-  const m=$('zMsg');m.style.color='var(--red)';
-  if(!$('zSenha').value){m.textContent='Digite a senha.';return}
-  if($('zConf').value.trim().toUpperCase()!=='ZERAR'){m.textContent='Digite ZERAR para confirmar.';return}
-  m.style.color='var(--muted)';m.textContent='Zerando...';$('zOk').disabled=true;
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({acao:'zerar',senha:$('zSenha').value}),redirect:'follow'});const j=await r.json();
-    if(!j.ok){m.style.color='var(--red)';m.textContent=j.erro||'Não foi possível zerar.';return}
-    m.style.color='var(--ok)';m.textContent='Histórico zerado. '+(j.arquivadas||0)+' leitura(s) foram para a aba Arquivo da planilha.';
-    try{localStorage.removeItem(KCACHE)}catch(e){}cache=null;atual=-1;setTimeout(()=>{$('zForm').hidden=true;carregarPainel(true)},1800)}
-  catch(e){m.style.color='var(--red)';m.textContent='Sem conexão. Tente de novo com internet.'}
-  finally{$('zOk').disabled=false}});
-
 load();aba();
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
