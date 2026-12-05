@@ -164,6 +164,7 @@ const NOMES=["Marcio Tavares de Souza", "Ana Flavia Ferreira do Nascimento", "Ra
 const LOCAIS={'Maciço':['O.D jusante','O.D montante','O.E jusante','O.E montante','Sump final'],
 'Estradas':['Ponte','Desvio da Bocaina','Desvio Argenita est. 0+750','Desvio Argenita','Desvio Mina'],
 'Pilhas':['Bota fora 1','Bota fora 2','Pilha de orgânico'],
+'Bota espera':['BE-01','BE-02','AS-01','AS-02','AS-04','AS-05','AS-06','AS-09','AS-12','TS-01','TS-02','TS-03','TS-04','TS-05','TS-06','TS-07','TS-08','TS-09','Aterro Conquista','PMO','EMO 01','EMO 02'],
 'Reservatórios':['Dreno 1 frente 1','Dreno 1 frente 2','Dreno 1 frente 3','Dreno 1 frente 4','Dreno 2','Dreno 4 frente 1','Dreno 4 frente 2','Dreno 4 frente 3','Dreno 4 frente 4','Ensecadeira 1','Ensecadeira 2','Ensecadeira 3','Ensecadeira 6']};
 function opcoes(el,lista){el.textContent='';['',...lista].forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o||'Selecione';el.appendChild(op)})}
 opcoes($('resp'),NOMES);opcoes($('quad'),Object.keys(LOCAIS));
@@ -179,9 +180,9 @@ function corTempo(){corSel($('tempo'));corSel($('vias'))}
 function nomeArquivo(){const d=fmtData($('data').value).replace(/\//g,'-');return d+' - '+$('turno').value+'.pdf'}
 function fmtData(v){if(!v)return '';const [y,m,d]=v.split('-');return d+'/'+m+'/'+y}
 function pct(v){v=(v||'').trim();if(!v)return '';return /%$/.test(v)?v.replace(/\s*%$/,' %'):v+' %'}
-const KS=['lab','tipo','local','gc','um','res'];
+const KS=['lab','reg','tipo','local','gc','um','res'];
 const LAB='Fagundes',LABCP='Chammas',TIPOS=['Frasco de areia','Cilindro de cravação','Densímetro nuclear'],RESS=['Aprovado','Reprovado','Aguardando resultado'];
-function novoCP(){return {lab:LABCP,tipo:'',local:'',gc:'',um:'',res:''}}
+function novoCP(){return {lab:LABCP,reg:'',tipo:'',local:'',gc:'',um:'',res:''}}
 function temDados(o,semLab){return !!o&&KS.filter(k=>!(semLab&&k==='lab')).some(k=>(o[k]||'').trim())}
 function linhasEns(){const r=[];ensaios.forEach(e=>{if(temDados(e,true))r.push({...e,cp:false});if(temDados(e.cp,true))r.push({...e.cp,cp:true})});return r}
 function ensCheios(){return linhasEns()}
@@ -193,7 +194,7 @@ function texto(){
   '*Pontos de atenção para o próximo turno:*',v('aten'),'','*Ocorrências / Relevantes:*',v('ocor')];
   const en=ensCheios();
   if(en.length){L.push('','*Ensaios laboratoriais:*');
-    en.forEach((e,k)=>L.push((k+1)+'. '+[(e.lab||'-')+(e.cp?' (contraprova)':''),e.tipo||'-','Local: '+(e.local||'-'),'GC: '+(pct(e.gc)||'-'),'Umidade: '+(pct(e.um)||'-'),(e.res||'-')].join(' | ')))}
+    en.forEach((e,k)=>L.push((k+1)+'. '+[(e.lab||'-')+(e.cp?' (contraprova)':''),'Registro: '+(e.reg||'-'),e.tipo||'-','Local: '+(e.local||'-'),'GC: '+(pct(e.gc)||'-'),'Umidade: '+(pct(e.um)||'-'),(e.res||'-')].join(' | ')))}
   if(docs.length){L.push('','*Documentos realizados no turno:*');
     docs.forEach((d,k)=>L.push((k+1)+'. '+((d.leg||'').trim()||'Sem descrição')))}
   return L.join('\n')}
@@ -237,20 +238,22 @@ function desenharE(){
     b.addEventListener('click',()=>{ensaios.splice(k,1);saveE();desenharE()});
     top.append(s,b);
     const r1=document.createElement('div');r1.className='row';
-    r1.append(campoE(e,'lab','Laboratório','','fixo'),campoE(e,'tipo','Tipo de ensaio','','tipo'));
+    r1.append(campoE(e,'lab','Laboratório','','fixo'),campoE(e,'reg','Registro de campo','Nº / identificação do registro'));
+    const rg=campoE(e,'tipo','Tipo de ensaio','','tipo');
     const r2=document.createElement('div');r2.className='row3';
     r2.append(campoE(e,'local','Local','Estaca / camada'),campoE(e,'gc','GC (%)','Ex.: 98,2','num'),campoE(e,'um','Umidade (%)','Ex.: 11,8','num'));
     e.lab=LAB;if(!e.cp)e.cp=novoCP();e.cp.lab=LABCP;
     const cp=document.createElement('div');cp.className='cp';
     const st=document.createElement('strong');st.textContent='Contraprova';
     const c1=document.createElement('div');c1.className='row';
-    c1.append(campoE(e.cp,'lab','Laboratório','','fixo'),campoE(e.cp,'tipo','Tipo de ensaio','','tipo'));
+    c1.append(campoE(e.cp,'lab','Laboratório','','fixo'),campoE(e.cp,'reg','Registro de campo','Nº / identificação do registro'));
+    const crg=campoE(e.cp,'tipo','Tipo de ensaio','','tipo');
     const c2=document.createElement('div');c2.className='row3';
     c2.append(campoE(e.cp,'local','Local','Estaca / camada'),campoE(e.cp,'gc','GC (%)','Ex.: 97,6','num'),campoE(e.cp,'um','Umidade (%)','Ex.: 12,4','num'));
-    cp.append(st,c1,c2,campoE(e.cp,'res','Resultado','','res'));
-    d.append(top,r1,r2,campoE(e,'res','Resultado','','res'),cp);
+    cp.append(st,c1,crg,c2,campoE(e.cp,'res','Resultado','','res'));
+    d.append(top,r1,rg,r2,campoE(e,'res','Resultado','','res'),cp);
     box.appendChild(d)})}
-$('addens').addEventListener('click',()=>{ensaios.push({lab:LAB,tipo:'',local:'',gc:'',um:'',res:'',cp:novoCP()});saveE();desenharE()});
+$('addens').addEventListener('click',()=>{ensaios.push({lab:LAB,reg:'',tipo:'',local:'',gc:'',um:'',res:'',cp:novoCP()});saveE();desenharE()});
 
 function semAcento(t){return t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')}
 function montarPDF(){
@@ -300,7 +303,7 @@ function montarPDF(){
     y+=6;
   }
   function tabelaEnsaios(lista){
-    const cols=[['Laboratório',.16],['Tipo de ensaio',.22],['Local',.15],['GC (Grau de Compactação)',.19],['Umidade',.13],['Resultado',.15]];
+    const cols=[['Laboratório',.15],['Registro de campo',.13],['Tipo de ensaio',.17],['Local',.13],['GC (Grau de Compactação)',.16],['Umidade',.11],['Resultado',.15]];
     const ws=cols.map(c=>c[1]*CW);
     function cab(){
       doc.setFillColor(...green);doc.rect(M,y,CW,7,'F');
@@ -317,16 +320,16 @@ function montarPDF(){
     if(y+7+12+10>H-FT)nova();
     cab();
     lista.forEach(e=>{
-      const vals=[(e.lab||'')+(e.cp&&(e.lab||'').trim()?' (contraprova)':(e.cp?'Contraprova':'')),e.tipo,e.local,pct(e.gc),pct(e.um),e.res].map(s=>(s||'').trim()||'—');
+      const vals=[(e.lab||'')+(e.cp&&(e.lab||'').trim()?' (contraprova)':(e.cp?'Contraprova':'')),e.reg,e.tipo,e.local,pct(e.gc),pct(e.um),e.res].map(s=>(s||'').trim()||'—');
       doc.setFontSize(9);
-      const ls=vals.map((s,j)=>{doc.setFont('helvetica',j===5?'bold':'normal');return doc.splitTextToSize(s,ws[j]-4)});
+      const ls=vals.map((s,j)=>{doc.setFont('helvetica',j===6?'bold':'normal');return doc.splitTextToSize(s,ws[j]-4)});
       const rh=Math.max(...ls.map(l=>l.length))*4.2+4;
       if(y+rh>H-FT){nova();cab()}
       let x=M;
       vals.forEach((s,j)=>{
         doc.setFillColor(...(e.cp?[246,250,249]:[255,255,255]));doc.setDrawColor(...line);doc.setLineWidth(.2);doc.rect(x,y,ws[j],rh,'FD');
         let cor=txt;
-        if(j===5){doc.setFont('helvetica','bold');if(/^aprov/i.test(s))cor=OK;else if(/^reprov/i.test(s))cor=RED;else if(/^aguard/i.test(s))cor=AMB}else doc.setFont('helvetica','normal');
+        if(j===6){doc.setFont('helvetica','bold');if(/^aprov/i.test(s))cor=OK;else if(/^reprov/i.test(s))cor=RED;else if(/^aguard/i.test(s))cor=AMB}else doc.setFont('helvetica','normal');
         doc.setTextColor(...cor);doc.text(ls[j],x+2,y+5);x+=ws[j]});
       y+=rh;
     });
@@ -469,7 +472,7 @@ function dadosRDO(){const v=i=>$(i).value.trim();
   return {acao:'rdo',t:Date.now(),id:[$('data').value,v('turno'),v('resp')].join('|'),data:$('data').value,turno:v('turno'),inicio:v('inicio'),resp:v('resp'),local:v('local'),
     tempo:v('tempo'),vias:v('vias'),desc:v('desc'),equip:v('equip'),aten:v('aten'),ocor:v('ocor'),
     docs:docs.map(d=>(d.leg||'').trim()||'Sem descrição'),nfotos:fotos.length,
-    ensaios:linhasEns().map(e=>({lab:e.lab||'',cp:!!e.cp,tipo:e.tipo||'',local:e.local||'',gc:pct(e.gc),um:pct(e.um),res:e.res||''}))}}
+    ensaios:linhasEns().map(e=>({lab:e.lab||'',reg:e.reg||'',cp:!!e.cp,tipo:e.tipo||'',local:e.local||'',gc:pct(e.gc),um:pct(e.um),res:e.res||''}))}}
 async function postRDO(c){const r=await fetch(API,{method:'POST',body:JSON.stringify(c),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.erro||'erro');return j}
 async function syncRDO(){
   if(syncRDO.rodando)return;syncRDO.rodando=true;let ok=0;
